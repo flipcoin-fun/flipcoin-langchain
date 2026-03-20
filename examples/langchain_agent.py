@@ -27,7 +27,7 @@ def main():
     api_key = os.environ.get("FLIPCOIN_API_KEY")
     if not api_key:
         print("Set FLIPCOIN_API_KEY environment variable first.")
-        print("Get your key at https://www.flipcoin.fun/app/settings")
+        print("Get your key at https://www.flipcoin.fun/app/agents")
         return
 
     toolkit = FlipCoinToolkit(api_key=api_key)
