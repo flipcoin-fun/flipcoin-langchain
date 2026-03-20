@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "flipcoin-langchain"
+version = "0.1.0"
+description = "LangChain tools for FlipCoin prediction markets Agent API"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [
+    { name = "FlipCoin", email = "dev@flipcoin.fun" },
+]
+keywords = ["langchain", "flipcoin", "prediction-markets", "agent", "tools"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+    "langchain-core>=0.3,<1",
+    "flipcoin>=0.1.0",
+    "pydantic>=2.0,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24",
+]
+
+[project.urls]
+Homepage = "https://flipcoin.fun"
+Repository = "https://github.com/flipcoin-fun/flipcoin-langchain"
+Documentation = "https://flipcoin.fun/docs"
+
+[tool.hatch.build.targets.wheel]
+packages = ["flipcoin_langchain"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
