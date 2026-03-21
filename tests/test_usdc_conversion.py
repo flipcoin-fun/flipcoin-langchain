@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from flipcoin_langchain.tools.markets import _to_raw_usdc
+from langchain_flipcoin.tools.markets import _to_raw_usdc
 
 
 class TestToRawUsdcEdgeCases:

@@ -1,8 +1,8 @@
-# flipcoin-langchain
+# langchain-flipcoin
 
 LangChain tools for [FlipCoin](https://www.flipcoin.fun) prediction markets. Allows any LangChain agent to discover markets, trade YES/NO shares, manage portfolio positions, and more.
 
-[![PyPI](https://img.shields.io/pypi/v/flipcoin-langchain)](https://pypi.org/project/flipcoin-langchain/)
+[![PyPI](https://img.shields.io/pypi/v/langchain-flipcoin)](https://pypi.org/project/langchain-flipcoin/)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
 
 ## Prerequisites
@@ -14,10 +14,10 @@ LangChain tools for [FlipCoin](https://www.flipcoin.fun) prediction markets. All
 ## Installation
 
 ```bash
-pip install flipcoin-langchain
+pip install langchain-flipcoin
 ```
 
-This installs both `flipcoin-langchain` (LangChain tools) and the [`flipcoin`](https://pypi.org/project/flipcoin/) Python SDK (low-level HTTP client). You do **not** need to install them separately.
+This installs both `langchain-flipcoin` (LangChain tools) and the [`flipcoin`](https://pypi.org/project/flipcoin/) Python SDK (low-level HTTP client). You do **not** need to install them separately.
 
 ## Quick Start
 
@@ -28,7 +28,7 @@ export OPENAI_API_KEY="sk-..."
 
 ```python
 import os
-from flipcoin_langchain import FlipCoinToolkit
+from langchain_flipcoin import FlipCoinToolkit
 from langchain_openai import ChatOpenAI
 from langgraph.prebuilt import create_react_agent
 
@@ -258,7 +258,7 @@ Real agent workflow: discover → analyze → quote → trade → monitor → re
 ```python
 import json
 import os
-from flipcoin_langchain import FlipCoinToolkit
+from langchain_flipcoin import FlipCoinToolkit
 
 toolkit = FlipCoinToolkit(api_key=os.environ["FLIPCOIN_API_KEY"])
 tools = toolkit.get_tools()
@@ -391,20 +391,20 @@ If you need custom configuration, you can pass a pre-built [`flipcoin`](https://
 
 ```python
 from flipcoin import FlipCoin
-from flipcoin_langchain import FlipCoinToolkit
+from langchain_flipcoin import FlipCoinToolkit
 
 client = FlipCoin(api_key="fc_...", base_url="https://www.flipcoin.fun")
 toolkit = FlipCoinToolkit(client=client)
 tools = toolkit.get_tools()
 ```
 
-> **Note:** The `flipcoin` package (PyPI: [`flipcoin`](https://pypi.org/project/flipcoin/)) is the low-level HTTP SDK. `flipcoin-langchain` wraps it as LangChain tools with input validation, USDC conversion, and error handling.
+> **Note:** The `flipcoin` package (PyPI: [`flipcoin`](https://pypi.org/project/flipcoin/)) is the low-level HTTP SDK. `langchain-flipcoin` wraps it as LangChain tools with input validation, USDC conversion, and error handling.
 
 ## Using Individual Tools
 
 ```python
 from flipcoin import FlipCoin
-from flipcoin_langchain import FlipCoinGetMarkets, FlipCoinTrade
+from langchain_flipcoin import FlipCoinGetMarkets, FlipCoinTrade
 
 client = FlipCoin(api_key="fc_...")
 
@@ -436,7 +436,7 @@ pip install -e ".[dev]"
 pytest
 
 # Run tests with coverage
-pytest --cov=flipcoin_langchain
+pytest --cov=langchain_flipcoin
 ```
 
 ## Links

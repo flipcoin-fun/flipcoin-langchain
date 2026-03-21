@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "flipcoin-langchain"
+name = "langchain-flipcoin"
 version = "0.1.0"
 description = "LangChain tools for FlipCoin prediction markets Agent API"
 readme = "README.md"
@@ -43,7 +43,7 @@ Repository = "https://github.com/flipcoin-fun/flipcoin-langchain"
 Documentation = "https://flipcoin.fun/docs"
 
 [tool.hatch.build.targets.wheel]
-packages = ["flipcoin_langchain"]
+packages = ["langchain_flipcoin"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

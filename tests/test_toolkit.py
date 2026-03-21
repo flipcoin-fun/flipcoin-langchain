@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from langchain_core.tools import BaseTool
 
-from flipcoin_langchain import FlipCoinToolkit
+from langchain_flipcoin import FlipCoinToolkit
 
 
 # ---------------------------------------------------------------------------
