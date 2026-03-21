@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from flipcoin_langchain import FlipCoinToolkit
+from langchain_flipcoin import FlipCoinToolkit
 
 
 class TestToolkitClientSharing:

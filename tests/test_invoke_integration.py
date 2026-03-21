@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from unittest.mock import MagicMock
 
-from flipcoin_langchain import FlipCoinToolkit
+from langchain_flipcoin import FlipCoinToolkit
 
 
 def _make_toolkit(**client_overrides) -> tuple[MagicMock, FlipCoinToolkit]:

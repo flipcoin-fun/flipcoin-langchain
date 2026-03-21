@@ -11,8 +11,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-import flipcoin_langchain
-from flipcoin_langchain import (
+import langchain_flipcoin
+from langchain_flipcoin import (
     FlipCoinCancelOrder,
     FlipCoinCreateMarket,
     FlipCoinCreateOrder,
@@ -29,7 +29,7 @@ from flipcoin_langchain import (
     FlipCoinTrade,
     FlipCoinGetVaultBalance,
 )
-from flipcoin_langchain.tools.markets import _to_raw_usdc
+from langchain_flipcoin.tools.markets import _to_raw_usdc
 
 
 # ---------------------------------------------------------------------------
@@ -194,7 +194,7 @@ class TestToolCategories:
 # ===================================================================
 
 class TestPublicExports:
-    """README shows importing FlipCoinGetMarkets, FlipCoinTrade, etc. from flipcoin_langchain."""
+    """README shows importing FlipCoinGetMarkets, FlipCoinTrade, etc. from langchain_flipcoin."""
 
     # Classes the README explicitly imports in the "Using Individual Tools" section.
     README_INDIVIDUAL_IMPORTS = [
@@ -223,18 +223,18 @@ class TestPublicExports:
 
     def test_readme_individual_imports_are_exported(self):
         for name in self.README_INDIVIDUAL_IMPORTS:
-            assert hasattr(flipcoin_langchain, name), (
-                f"'{name}' mentioned in README but not exported from flipcoin_langchain"
+            assert hasattr(langchain_flipcoin, name), (
+                f"'{name}' mentioned in README but not exported from langchain_flipcoin"
             )
 
     def test_all_tool_classes_exported(self):
         for name in self.ALL_EXPORTED:
-            assert hasattr(flipcoin_langchain, name), (
+            assert hasattr(langchain_flipcoin, name), (
                 f"'{name}' listed in __all__ but not accessible on the module"
             )
 
     def test_init_all_matches_expected(self):
-        actual = set(flipcoin_langchain.__all__)
+        actual = set(langchain_flipcoin.__all__)
         expected = set(self.ALL_EXPORTED)
         assert actual == expected, (
             f"__all__ mismatch.\n  Extra: {actual - expected}\n  Missing: {expected - actual}"
@@ -307,7 +307,7 @@ class TestPythonVersion:
 # ===================================================================
 
 class TestDependencies:
-    """README claims 'pip install flipcoin-langchain' auto-installs flipcoin SDK."""
+    """README claims 'pip install langchain-flipcoin' auto-installs flipcoin SDK."""
 
     def test_flipcoin_in_dependencies(self):
         import tomllib
@@ -319,7 +319,7 @@ class TestDependencies:
         deps = data["project"]["dependencies"]
         flipcoin_deps = [d for d in deps if d.startswith("flipcoin")]
         assert len(flipcoin_deps) >= 1, "flipcoin SDK not found in dependencies"
-        # Confirm it's 'flipcoin>=...' (not flipcoin-langchain itself)
+        # Confirm it's 'flipcoin>=...' (not langchain-flipcoin itself)
         assert any(d.startswith("flipcoin>=") for d in flipcoin_deps)
 
     def test_langchain_core_in_dependencies(self):

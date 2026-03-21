@@ -6,7 +6,7 @@ import json
 from typing import Any
 from unittest.mock import MagicMock
 
-from flipcoin_langchain.tools.markets import FlipCoinGetMarkets, _serialize
+from langchain_flipcoin.tools.markets import FlipCoinGetMarkets, _serialize
 
 
 # ---------------------------------------------------------------------------

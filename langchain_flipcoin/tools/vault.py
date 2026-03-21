@@ -9,7 +9,7 @@ from langchain_core.callbacks import CallbackManagerForToolRun
 from langchain_core.tools import BaseTool
 from pydantic import BaseModel, Field
 
-from flipcoin_langchain.tools.markets import _serialize, _to_raw_usdc
+from langchain_flipcoin.tools.markets import _serialize, _to_raw_usdc
 
 
 # ---------------------------------------------------------------------------

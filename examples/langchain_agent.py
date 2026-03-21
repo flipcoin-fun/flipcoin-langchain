@@ -2,11 +2,11 @@
 Complete example: FlipCoin prediction market agent using LangChain.
 
 This example shows how to create a LangChain ReAct agent that can
-trade on FlipCoin prediction markets using the flipcoin-langchain
+trade on FlipCoin prediction markets using the langchain-flipcoin
 toolkit.
 
 Requirements:
-    pip install flipcoin-langchain langchain-openai langgraph
+    pip install langchain-flipcoin langchain-openai langgraph
 
 Usage:
     export FLIPCOIN_API_KEY="fc_..."
@@ -21,7 +21,7 @@ import os
 
 def main():
     # 1. Import the toolkit
-    from flipcoin_langchain import FlipCoinToolkit
+    from langchain_flipcoin import FlipCoinToolkit
 
     # 2. Create the toolkit with your FlipCoin API key
     api_key = os.environ.get("FLIPCOIN_API_KEY")

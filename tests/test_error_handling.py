@@ -11,27 +11,27 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from flipcoin_langchain.tools.markets import (
+from langchain_flipcoin.tools.markets import (
     FlipCoinCreateMarket,
     FlipCoinGetMarketDetails,
     FlipCoinGetMarkets,
     FlipCoinGetMarketState,
 )
-from flipcoin_langchain.tools.portfolio import (
+from langchain_flipcoin.tools.portfolio import (
     FlipCoinGetPortfolio,
     FlipCoinRedeemPositions,
 )
-from flipcoin_langchain.tools.resolution import (
+from langchain_flipcoin.tools.resolution import (
     FlipCoinFinalizeResolution,
     FlipCoinProposeResolution,
 )
-from flipcoin_langchain.tools.trade import (
+from langchain_flipcoin.tools.trade import (
     FlipCoinCancelOrder,
     FlipCoinCreateOrder,
     FlipCoinGetQuote,
     FlipCoinTrade,
 )
-from flipcoin_langchain.tools.vault import (
+from langchain_flipcoin.tools.vault import (
     FlipCoinDeposit,
     FlipCoinGetVaultBalance,
 )

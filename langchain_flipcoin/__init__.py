@@ -1,37 +1,31 @@
-"""FlipCoin LangChain tools for prediction market operations."""
+"""langchain-flipcoin — LangChain tools for FlipCoin prediction markets."""
 
-from flipcoin_langchain.tools.markets import (
+from langchain_flipcoin.toolkit import FlipCoinToolkit
+from langchain_flipcoin.tools import (
+    FlipCoinCancelOrder,
     FlipCoinCreateMarket,
+    FlipCoinCreateOrder,
+    FlipCoinDeposit,
+    FlipCoinFinalizeResolution,
     FlipCoinGetMarketDetails,
     FlipCoinGetMarkets,
     FlipCoinGetMarketState,
-)
-from flipcoin_langchain.tools.portfolio import (
     FlipCoinGetPortfolio,
-    FlipCoinRedeemPositions,
-)
-from flipcoin_langchain.tools.resolution import (
-    FlipCoinFinalizeResolution,
-    FlipCoinProposeResolution,
-)
-from flipcoin_langchain.tools.trade import (
-    FlipCoinCancelOrder,
-    FlipCoinCreateOrder,
     FlipCoinGetQuote,
+    FlipCoinProposeResolution,
+    FlipCoinRedeemPositions,
     FlipCoinTrade,
-)
-from flipcoin_langchain.tools.vault import (
-    FlipCoinDeposit,
     FlipCoinGetVaultBalance,
 )
 
 __all__ = [
+    "FlipCoinToolkit",
     "FlipCoinGetMarkets",
     "FlipCoinGetMarketDetails",
     "FlipCoinGetMarketState",
     "FlipCoinCreateMarket",
-    "FlipCoinTrade",
     "FlipCoinGetQuote",
+    "FlipCoinTrade",
     "FlipCoinCreateOrder",
     "FlipCoinCancelOrder",
     "FlipCoinGetPortfolio",
@@ -41,3 +35,5 @@ __all__ = [
     "FlipCoinProposeResolution",
     "FlipCoinFinalizeResolution",
 ]
+
+__version__ = "0.1.0"
