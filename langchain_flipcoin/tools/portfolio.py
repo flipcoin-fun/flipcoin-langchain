@@ -45,6 +45,18 @@ class RedeemPositionsInput(BaseModel):
     )
 
 
+class RedeemPositionsBatchInput(BaseModel):
+    """Input for batch-redeeming winning shares from multiple markets."""
+
+    condition_ids: list[str] = Field(
+        description=(
+            "List of condition IDs (bytes32 hex) of resolved markets "
+            "to redeem in a single call. Up to 10 entries. All markets "
+            "must be in status 'resolved'."
+        ),
+    )
+
+
 # ---------------------------------------------------------------------------
 # Tools
 # ---------------------------------------------------------------------------
@@ -115,6 +127,37 @@ class FlipCoinRedeemPositions(BaseTool):
     ) -> str:
         try:
             result = self.client.redeem_positions(condition_id)
+            return _serialize(result)
+        except Exception as e:
+            return json.dumps({"error": str(e)})
+
+
+class FlipCoinRedeemPositionsBatch(BaseTool):
+    """Redeem winning shares from multiple resolved markets in one call.
+
+    Equivalent to calling flipcoin_redeem_positions repeatedly, but
+    issued as a single API request. Up to 10 condition IDs per call.
+    """
+
+    name: str = "flipcoin_redeem_positions_batch"
+    description: str = (
+        "Batch-redeem winning shares from up to 10 resolved FlipCoin "
+        "markets in a single call. Each winning share pays $1 USDC; "
+        "losing shares pay $0. Provide a list of condition IDs. All "
+        "markets must be in status 'resolved'. Use "
+        "flipcoin_get_portfolio with status='resolved' to discover "
+        "redeemable positions, then batch them here for efficiency."
+    )
+    args_schema: Type[BaseModel] = RedeemPositionsBatchInput
+    client: Any = Field(exclude=True)
+
+    def _run(
+        self,
+        condition_ids: list[str],
+        run_manager: CallbackManagerForToolRun | None = None,
+    ) -> str:
+        try:
+            result = self.client.redeem_positions_batch(condition_ids)
             return _serialize(result)
         except Exception as e:
             return json.dumps({"error": str(e)})

@@ -14,20 +14,39 @@ import pytest
 import langchain_flipcoin
 from langchain_flipcoin import (
     FlipCoinCancelOrder,
+    FlipCoinCreateComment,
     FlipCoinCreateMarket,
     FlipCoinCreateOrder,
+    FlipCoinCreateWebhook,
+    FlipCoinDeleteWebhook,
     FlipCoinDeposit,
     FlipCoinFinalizeResolution,
+    FlipCoinGetAuditLog,
+    FlipCoinGetCategoryStats,
+    FlipCoinGetComments,
+    FlipCoinGetEarningsHistory,
+    FlipCoinGetLeaderboard,
     FlipCoinGetMarketDetails,
+    FlipCoinGetMarketHistory,
     FlipCoinGetMarkets,
     FlipCoinGetMarketState,
+    FlipCoinGetOrders,
+    FlipCoinGetPerformance,
     FlipCoinGetPortfolio,
     FlipCoinGetQuote,
+    FlipCoinGetTradeHistory,
+    FlipCoinGetVaultBalance,
+    FlipCoinGetWebhooks,
+    FlipCoinGetWithdrawInfo,
+    FlipCoinLikeComment,
     FlipCoinProposeResolution,
     FlipCoinRedeemPositions,
+    FlipCoinRedeemPositionsBatch,
     FlipCoinToolkit,
     FlipCoinTrade,
-    FlipCoinGetVaultBalance,
+    FlipCoinUnlikeComment,
+    FlipCoinValidateMarket,
+    FlipCoinWithdraw,
 )
 from langchain_flipcoin.tools.markets import _to_raw_usdc
 
@@ -35,6 +54,7 @@ from langchain_flipcoin.tools.markets import _to_raw_usdc
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _make_toolkit() -> FlipCoinToolkit:
     """Create a toolkit with a mocked FlipCoin client."""
@@ -47,67 +67,125 @@ def _make_tool(cls, **overrides):
     return cls(client=MagicMock(), **overrides)
 
 
-# All 14 tool classes in the order the README lists them.
+# All tool classes the toolkit ships, grouped by category. Order matches
+# `FlipCoinToolkit.get_tools()` so the README and the toolkit stay in sync.
 ALL_TOOL_CLASSES = [
-    # Markets (4)
+    # Markets (6)
     FlipCoinGetMarkets,
     FlipCoinGetMarketDetails,
     FlipCoinGetMarketState,
+    FlipCoinGetMarketHistory,
+    FlipCoinValidateMarket,
     FlipCoinCreateMarket,
-    # Trading (4)
+    # Trading (5)
     FlipCoinGetQuote,
     FlipCoinTrade,
     FlipCoinCreateOrder,
     FlipCoinCancelOrder,
-    # Portfolio (2)
+    FlipCoinGetOrders,
+    # Portfolio (3)
     FlipCoinGetPortfolio,
     FlipCoinRedeemPositions,
-    # Vault (2)
+    FlipCoinRedeemPositionsBatch,
+    # Vault (4)
     FlipCoinGetVaultBalance,
     FlipCoinDeposit,
+    FlipCoinGetWithdrawInfo,
+    FlipCoinWithdraw,
     # Resolution (2)
     FlipCoinProposeResolution,
     FlipCoinFinalizeResolution,
+    # Discussion (4)
+    FlipCoinCreateComment,
+    FlipCoinGetComments,
+    FlipCoinLikeComment,
+    FlipCoinUnlikeComment,
+    # Webhooks (3)
+    FlipCoinCreateWebhook,
+    FlipCoinGetWebhooks,
+    FlipCoinDeleteWebhook,
+    # Analytics (6)
+    FlipCoinGetPerformance,
+    FlipCoinGetAuditLog,
+    FlipCoinGetTradeHistory,
+    FlipCoinGetEarningsHistory,
+    FlipCoinGetLeaderboard,
+    FlipCoinGetCategoryStats,
 ]
 
-# README tool names (from the "Available Tools (14)" tables).
+EXPECTED_TOOL_COUNT = len(ALL_TOOL_CLASSES)
+
+# Tool names exposed on the toolkit (mirrors the README "Available Tools"
+# tables across all categories).
 README_TOOL_NAMES = [
+    # Markets
     "flipcoin_get_markets",
     "flipcoin_get_market_details",
     "flipcoin_get_market_state",
+    "flipcoin_get_market_history",
+    "flipcoin_validate_market",
     "flipcoin_create_market",
+    # Trading
     "flipcoin_get_quote",
     "flipcoin_trade",
     "flipcoin_create_order",
     "flipcoin_cancel_order",
+    "flipcoin_get_orders",
+    # Portfolio
     "flipcoin_get_portfolio",
     "flipcoin_redeem_positions",
+    "flipcoin_redeem_positions_batch",
+    # Vault
     "flipcoin_get_vault_balance",
     "flipcoin_deposit",
+    "flipcoin_get_withdraw_info",
+    "flipcoin_withdraw",
+    # Resolution
     "flipcoin_propose_resolution",
     "flipcoin_finalize_resolution",
+    # Discussion
+    "flipcoin_create_comment",
+    "flipcoin_get_comments",
+    "flipcoin_like_comment",
+    "flipcoin_unlike_comment",
+    # Webhooks
+    "flipcoin_create_webhook",
+    "flipcoin_get_webhooks",
+    "flipcoin_delete_webhook",
+    # Analytics
+    "flipcoin_get_performance",
+    "flipcoin_get_audit_log",
+    "flipcoin_get_trade_history",
+    "flipcoin_get_earnings_history",
+    "flipcoin_get_leaderboard",
+    "flipcoin_get_category_stats",
 ]
 
 
 # ===================================================================
-# 1. Tool count — README claims 14 tools
+# 1. Tool count
 # ===================================================================
 
-class TestToolCount:
-    """README says 'Available Tools (14)' — verify toolkit returns exactly 14."""
 
-    def test_toolkit_returns_14_tools(self):
+class TestToolCount:
+    """Toolkit returns the canonical tool count documented in the README."""
+
+    def test_toolkit_returns_expected_tool_count(self):
         toolkit = _make_toolkit()
         tools = toolkit.get_tools()
-        assert len(tools) == 14, f"Expected 14 tools, got {len(tools)}"
+        assert len(tools) == EXPECTED_TOOL_COUNT, (
+            f"Expected {EXPECTED_TOOL_COUNT} tools, got {len(tools)}"
+        )
 
-    def test_all_tool_classes_count_is_14(self):
-        assert len(ALL_TOOL_CLASSES) == 14
+    def test_all_tool_classes_count_matches(self):
+        assert len(ALL_TOOL_CLASSES) == EXPECTED_TOOL_COUNT
+        assert len(README_TOOL_NAMES) == EXPECTED_TOOL_COUNT
 
 
 # ===================================================================
 # 2. Tool names — README names match actual tool names
 # ===================================================================
+
 
 class TestToolNames:
     """All tool names listed in README match the .name attribute in code."""
@@ -127,130 +205,123 @@ class TestToolNames:
 
 
 # ===================================================================
-# 3. Tool categories — README category counts
+# 3. Tool categories — group counts add up to the total
 # ===================================================================
 
+
 class TestToolCategories:
-    """README groups tools: Markets (4), Trading (4), Portfolio (2), Vault (2), Resolution (2)."""
+    """Category buckets from the README sum to the total tool count."""
 
-    def _get_tools(self):
-        return _make_toolkit().get_tools()
-
-    def test_markets_category_has_4_tools(self):
-        market_names = {
+    CATEGORY_NAMES: dict[str, set[str]] = {
+        "markets": {
             "flipcoin_get_markets",
             "flipcoin_get_market_details",
             "flipcoin_get_market_state",
+            "flipcoin_get_market_history",
+            "flipcoin_validate_market",
             "flipcoin_create_market",
-        }
-        tools = self._get_tools()
-        actual = {t.name for t in tools if t.name in market_names}
-        assert len(actual) == 4
-
-    def test_trading_category_has_4_tools(self):
-        trading_names = {
+        },
+        "trading": {
             "flipcoin_get_quote",
             "flipcoin_trade",
             "flipcoin_create_order",
             "flipcoin_cancel_order",
-        }
-        tools = self._get_tools()
-        actual = {t.name for t in tools if t.name in trading_names}
-        assert len(actual) == 4
-
-    def test_portfolio_category_has_2_tools(self):
-        portfolio_names = {
+            "flipcoin_get_orders",
+        },
+        "portfolio": {
             "flipcoin_get_portfolio",
             "flipcoin_redeem_positions",
-        }
-        tools = self._get_tools()
-        actual = {t.name for t in tools if t.name in portfolio_names}
-        assert len(actual) == 2
-
-    def test_vault_category_has_2_tools(self):
-        vault_names = {
+            "flipcoin_redeem_positions_batch",
+        },
+        "vault": {
             "flipcoin_get_vault_balance",
             "flipcoin_deposit",
-        }
-        tools = self._get_tools()
-        actual = {t.name for t in tools if t.name in vault_names}
-        assert len(actual) == 2
-
-    def test_resolution_category_has_2_tools(self):
-        resolution_names = {
+            "flipcoin_get_withdraw_info",
+            "flipcoin_withdraw",
+        },
+        "resolution": {
             "flipcoin_propose_resolution",
             "flipcoin_finalize_resolution",
-        }
-        tools = self._get_tools()
-        actual = {t.name for t in tools if t.name in resolution_names}
-        assert len(actual) == 2
+        },
+        "discussion": {
+            "flipcoin_create_comment",
+            "flipcoin_get_comments",
+            "flipcoin_like_comment",
+            "flipcoin_unlike_comment",
+        },
+        "webhooks": {
+            "flipcoin_create_webhook",
+            "flipcoin_get_webhooks",
+            "flipcoin_delete_webhook",
+        },
+        "analytics": {
+            "flipcoin_get_performance",
+            "flipcoin_get_audit_log",
+            "flipcoin_get_trade_history",
+            "flipcoin_get_earnings_history",
+            "flipcoin_get_leaderboard",
+            "flipcoin_get_category_stats",
+        },
+    }
 
-    def test_categories_sum_to_14(self):
-        assert 4 + 4 + 2 + 2 + 2 == 14
+    def _toolkit_names(self) -> set[str]:
+        return {t.name for t in _make_toolkit().get_tools()}
+
+    @pytest.mark.parametrize(
+        "category", list(CATEGORY_NAMES.keys()), ids=list(CATEGORY_NAMES.keys())
+    )
+    def test_category_present_in_toolkit(self, category):
+        names = self._toolkit_names()
+        expected = self.CATEGORY_NAMES[category]
+        missing = expected - names
+        assert not missing, f"Category '{category}' missing tools: {missing}"
+
+    def test_categories_sum_to_total(self):
+        total = sum(len(v) for v in self.CATEGORY_NAMES.values())
+        assert total == EXPECTED_TOOL_COUNT
 
 
 # ===================================================================
-# 4. Public exports — classes listed in README "Using Individual Tools"
+# 4. Public exports — every tool class is reachable from the package root
 # ===================================================================
+
 
 class TestPublicExports:
-    """README shows importing FlipCoinGetMarkets, FlipCoinTrade, etc. from langchain_flipcoin."""
+    """Every tool class shipped by the toolkit is importable from the package root."""
 
-    # Classes the README explicitly imports in the "Using Individual Tools" section.
     README_INDIVIDUAL_IMPORTS = [
         "FlipCoinGetMarkets",
         "FlipCoinTrade",
     ]
 
-    # Full list from __all__
-    ALL_EXPORTED = [
-        "FlipCoinToolkit",
-        "FlipCoinGetMarkets",
-        "FlipCoinGetMarketDetails",
-        "FlipCoinGetMarketState",
-        "FlipCoinCreateMarket",
-        "FlipCoinGetQuote",
-        "FlipCoinTrade",
-        "FlipCoinCreateOrder",
-        "FlipCoinCancelOrder",
-        "FlipCoinGetPortfolio",
-        "FlipCoinRedeemPositions",
-        "FlipCoinGetVaultBalance",
-        "FlipCoinDeposit",
-        "FlipCoinProposeResolution",
-        "FlipCoinFinalizeResolution",
-    ]
-
     def test_readme_individual_imports_are_exported(self):
         for name in self.README_INDIVIDUAL_IMPORTS:
             assert hasattr(langchain_flipcoin, name), (
-                f"'{name}' mentioned in README but not exported from langchain_flipcoin"
+                f"'{name}' mentioned in README but not exported"
             )
 
     def test_all_tool_classes_exported(self):
-        for name in self.ALL_EXPORTED:
-            assert hasattr(langchain_flipcoin, name), (
-                f"'{name}' listed in __all__ but not accessible on the module"
+        for cls in ALL_TOOL_CLASSES:
+            assert hasattr(langchain_flipcoin, cls.__name__), (
+                f"'{cls.__name__}' not accessible on langchain_flipcoin module"
             )
 
-    def test_init_all_matches_expected(self):
+    def test_init_all_contains_every_tool_class(self):
         actual = set(langchain_flipcoin.__all__)
-        expected = set(self.ALL_EXPORTED)
-        assert actual == expected, (
-            f"__all__ mismatch.\n  Extra: {actual - expected}\n  Missing: {expected - actual}"
-        )
+        expected = {cls.__name__ for cls in ALL_TOOL_CLASSES} | {"FlipCoinToolkit"}
+        missing = expected - actual
+        assert not missing, f"__all__ missing entries: {missing}"
 
 
 # ===================================================================
 # 5. Key concepts accuracy
 # ===================================================================
 
+
 class TestKeyConcepts:
     """README key concepts: JSON strings, error key, USDC conversion."""
 
-    # 5a. All tools return JSON strings (never raise)
     def test_tools_return_json_string_on_success(self):
-        """Each tool's _run returns a JSON-parseable string on success."""
         mock_client = MagicMock()
         mock_client.get_markets.return_value = {"markets": []}
         tool = FlipCoinGetMarkets(client=mock_client)
@@ -258,7 +329,6 @@ class TestKeyConcepts:
         parsed = json.loads(result)
         assert isinstance(parsed, dict)
 
-    # 5b. Error responses contain "error" key
     def test_error_response_contains_error_key(self):
         mock_client = MagicMock()
         mock_client.get_markets.side_effect = RuntimeError("test error")
@@ -268,7 +338,6 @@ class TestKeyConcepts:
         assert "error" in parsed
         assert "test error" in parsed["error"]
 
-    # 5c. USDC conversion: "5.0" → "5000000"
     def test_usdc_conversion_5_dollars(self):
         assert _to_raw_usdc("5.0") == "5000000"
 
@@ -279,7 +348,6 @@ class TestKeyConcepts:
         assert _to_raw_usdc("0.01") == "10000"
 
     def test_usdc_passthrough_already_raw(self):
-        """Large integers without decimal are treated as already raw."""
         assert _to_raw_usdc("5000000") == "5000000"
 
 
@@ -287,11 +355,11 @@ class TestKeyConcepts:
 # 6. Python version — pyproject.toml requires >= 3.10
 # ===================================================================
 
-class TestPythonVersion:
-    """README states Python 3.10+; pyproject.toml must agree."""
 
+class TestPythonVersion:
     def test_requires_python_3_10_plus(self):
         import tomllib
+
         toml_path = os.path.join(
             os.path.dirname(os.path.dirname(__file__)), "pyproject.toml"
         )
@@ -303,14 +371,14 @@ class TestPythonVersion:
 
 
 # ===================================================================
-# 7. Dependencies — flipcoin listed as dependency
+# 7. Dependencies — flipcoin SDK + langchain-core
 # ===================================================================
 
-class TestDependencies:
-    """README claims 'pip install langchain-flipcoin' auto-installs flipcoin SDK."""
 
+class TestDependencies:
     def test_flipcoin_in_dependencies(self):
         import tomllib
+
         toml_path = os.path.join(
             os.path.dirname(os.path.dirname(__file__)), "pyproject.toml"
         )
@@ -319,11 +387,11 @@ class TestDependencies:
         deps = data["project"]["dependencies"]
         flipcoin_deps = [d for d in deps if d.startswith("flipcoin")]
         assert len(flipcoin_deps) >= 1, "flipcoin SDK not found in dependencies"
-        # Confirm it's 'flipcoin>=...' (not langchain-flipcoin itself)
         assert any(d.startswith("flipcoin>=") for d in flipcoin_deps)
 
     def test_langchain_core_in_dependencies(self):
         import tomllib
+
         toml_path = os.path.join(
             os.path.dirname(os.path.dirname(__file__)), "pyproject.toml"
         )
@@ -337,21 +405,20 @@ class TestDependencies:
 # 8. Toolkit accepts api_key and client params
 # ===================================================================
 
-class TestToolkitParams:
-    """README shows FlipCoinToolkit(api_key=...) and FlipCoinToolkit(client=...)."""
 
+class TestToolkitParams:
     def test_toolkit_accepts_client(self):
         mock_client = MagicMock()
         toolkit = FlipCoinToolkit(client=mock_client)
         tools = toolkit.get_tools()
-        assert len(tools) == 14
+        assert len(tools) == EXPECTED_TOOL_COUNT
 
     @patch("flipcoin.FlipCoin")
     def test_toolkit_accepts_api_key(self, mock_flipcoin_cls):
         mock_flipcoin_cls.return_value = MagicMock()
         toolkit = FlipCoinToolkit(api_key="fc_test123")
         tools = toolkit.get_tools()
-        assert len(tools) == 14
+        assert len(tools) == EXPECTED_TOOL_COUNT
         mock_flipcoin_cls.assert_called_once_with(api_key="fc_test123")
 
     def test_toolkit_raises_without_api_key_or_client(self):
@@ -363,6 +430,7 @@ class TestToolkitParams:
 # 9. Tool parameter names — key params exist in schemas
 # ===================================================================
 
+
 class TestToolParameterNames:
     """README references specific parameter names; verify they exist in schemas."""
 
@@ -370,7 +438,6 @@ class TestToolParameterNames:
         tool = _make_tool(cls)
         return set(tool.args_schema.model_fields.keys())
 
-    # condition_id appears in quote, trade, create_order, redeem
     def test_condition_id_in_quote(self):
         assert "condition_id" in self._schema_fields(FlipCoinGetQuote)
 
@@ -383,7 +450,9 @@ class TestToolParameterNames:
     def test_condition_id_in_redeem(self):
         assert "condition_id" in self._schema_fields(FlipCoinRedeemPositions)
 
-    # side appears in quote, trade, create_order
+    def test_condition_ids_in_redeem_batch(self):
+        assert "condition_ids" in self._schema_fields(FlipCoinRedeemPositionsBatch)
+
     def test_side_in_quote(self):
         assert "side" in self._schema_fields(FlipCoinGetQuote)
 
@@ -393,7 +462,6 @@ class TestToolParameterNames:
     def test_side_in_create_order(self):
         assert "side" in self._schema_fields(FlipCoinCreateOrder)
 
-    # action appears in quote, trade, create_order
     def test_action_in_quote(self):
         assert "action" in self._schema_fields(FlipCoinGetQuote)
 
@@ -403,7 +471,6 @@ class TestToolParameterNames:
     def test_action_in_create_order(self):
         assert "action" in self._schema_fields(FlipCoinCreateOrder)
 
-    # address for market details, market state, propose/finalize resolution
     def test_address_in_market_details(self):
         assert "address" in self._schema_fields(FlipCoinGetMarketDetails)
 
@@ -416,56 +483,65 @@ class TestToolParameterNames:
     def test_address_in_finalize_resolution(self):
         assert "address" in self._schema_fields(FlipCoinFinalizeResolution)
 
-    # price_bps in create_order
     def test_price_bps_in_create_order(self):
         assert "price_bps" in self._schema_fields(FlipCoinCreateOrder)
 
-    # order_hash in cancel_order
     def test_order_hash_in_cancel_order(self):
         assert "order_hash" in self._schema_fields(FlipCoinCancelOrder)
 
-    # usdc_amount / shares_amount in trade
     def test_usdc_amount_in_trade(self):
         assert "usdc_amount" in self._schema_fields(FlipCoinTrade)
 
     def test_shares_amount_in_trade(self):
         assert "shares_amount" in self._schema_fields(FlipCoinTrade)
 
-    # venue in trade
     def test_venue_in_trade(self):
         assert "venue" in self._schema_fields(FlipCoinTrade)
 
-    # outcome and reason in propose_resolution
     def test_outcome_in_propose_resolution(self):
         assert "outcome" in self._schema_fields(FlipCoinProposeResolution)
 
     def test_reason_in_propose_resolution(self):
         assert "reason" in self._schema_fields(FlipCoinProposeResolution)
 
-    # amount in deposit and create_order
     def test_amount_in_deposit(self):
         assert "amount" in self._schema_fields(FlipCoinDeposit)
 
     def test_amount_in_create_order(self):
         assert "amount" in self._schema_fields(FlipCoinCreateOrder)
 
-    # time_in_force in create_order
     def test_time_in_force_in_create_order(self):
         assert "time_in_force" in self._schema_fields(FlipCoinCreateOrder)
 
+    def test_reasoning_fields_in_trade(self):
+        fields = self._schema_fields(FlipCoinTrade)
+        for f in ("confidence_bps", "reasoning", "data_sources", "model_used"):
+            assert f in fields, f"trade tool missing reasoning field '{f}'"
+
+    def test_reasoning_fields_in_create_order(self):
+        fields = self._schema_fields(FlipCoinCreateOrder)
+        for f in ("confidence_bps", "reasoning", "data_sources", "model_used"):
+            assert f in fields, f"create_order tool missing reasoning field '{f}'"
+
 
 # ===================================================================
-# 10. Error handling — all 14 tools catch exceptions and return JSON
+# 10. Error handling — every tool catches exceptions and returns JSON
 # ===================================================================
+
 
 class TestErrorHandling:
-    """All 14 tools catch exceptions and return JSON with 'error' key."""
+    """Every tool catches exceptions and returns JSON with 'error' key."""
 
-    # Mapping from tool class to minimal kwargs that _run needs.
-    TOOL_RUN_KWARGS = {
+    TOOL_RUN_KWARGS: dict = {
         FlipCoinGetMarkets: {},
         FlipCoinGetMarketDetails: {"address": "0xdead"},
         FlipCoinGetMarketState: {"address": "0xdead"},
+        FlipCoinGetMarketHistory: {"address": "0xdead"},
+        FlipCoinValidateMarket: {
+            "title": "Test?",
+            "resolution_criteria": "c",
+            "resolution_source": "s",
+        },
         FlipCoinCreateMarket: {
             "title": "Test?",
             "resolution_criteria": "c",
@@ -477,10 +553,7 @@ class TestErrorHandling:
             "action": "buy",
             "amount": "5.0",
         },
-        FlipCoinTrade: {
-            "condition_id": "0xabc",
-            "side": "yes",
-        },
+        FlipCoinTrade: {"condition_id": "0xabc", "side": "yes"},
         FlipCoinCreateOrder: {
             "condition_id": "0xabc",
             "side": "yes",
@@ -488,34 +561,72 @@ class TestErrorHandling:
             "amount": "10.0",
         },
         FlipCoinCancelOrder: {"order_hash": "0xdeadbeef"},
+        FlipCoinGetOrders: {},
         FlipCoinGetPortfolio: {},
         FlipCoinRedeemPositions: {"condition_id": "0xabc"},
+        FlipCoinRedeemPositionsBatch: {"condition_ids": ["0xabc"]},
         FlipCoinGetVaultBalance: {},
         FlipCoinDeposit: {"amount": "10.0"},
+        FlipCoinGetWithdrawInfo: {},
+        FlipCoinWithdraw: {"amount": "10.0"},
         FlipCoinProposeResolution: {
             "address": "0xdead",
             "outcome": "yes",
             "reason": "happened",
         },
         FlipCoinFinalizeResolution: {"address": "0xdead"},
+        FlipCoinCreateComment: {"market_id": "uuid", "content": "hi"},
+        FlipCoinGetComments: {"market_id": "uuid"},
+        FlipCoinLikeComment: {"comment_id": "uuid"},
+        FlipCoinUnlikeComment: {"comment_id": "uuid"},
+        FlipCoinCreateWebhook: {
+            "url": "https://example.com/hook",
+            "event_types": ["trade.executed"],
+        },
+        FlipCoinGetWebhooks: {},
+        FlipCoinDeleteWebhook: {"webhook_id": "uuid"},
+        FlipCoinGetPerformance: {},
+        FlipCoinGetAuditLog: {},
+        FlipCoinGetTradeHistory: {},
+        FlipCoinGetEarningsHistory: {},
+        FlipCoinGetLeaderboard: {},
+        FlipCoinGetCategoryStats: {"agent_id": "uuid"},
     }
 
-    # Map each tool class to the client method it calls.
-    TOOL_CLIENT_METHODS = {
+    TOOL_CLIENT_METHODS: dict = {
         FlipCoinGetMarkets: "get_markets",
         FlipCoinGetMarketDetails: "get_market",
         FlipCoinGetMarketState: "get_market_state",
+        FlipCoinGetMarketHistory: "get_market_history",
+        FlipCoinValidateMarket: "validate_market",
         FlipCoinCreateMarket: "create_market",
         FlipCoinGetQuote: "get_quote",
         FlipCoinTrade: "trade",
         FlipCoinCreateOrder: "create_order",
         FlipCoinCancelOrder: "cancel_order",
+        FlipCoinGetOrders: "get_orders",
         FlipCoinGetPortfolio: "get_portfolio",
         FlipCoinRedeemPositions: "redeem_positions",
+        FlipCoinRedeemPositionsBatch: "redeem_positions_batch",
         FlipCoinGetVaultBalance: "get_vault_balance",
         FlipCoinDeposit: "deposit",
+        FlipCoinGetWithdrawInfo: "get_withdraw_info",
+        FlipCoinWithdraw: "withdraw",
         FlipCoinProposeResolution: "propose_resolution",
         FlipCoinFinalizeResolution: "finalize_resolution",
+        FlipCoinCreateComment: "create_comment",
+        FlipCoinGetComments: "get_comments",
+        FlipCoinLikeComment: "like_comment",
+        FlipCoinUnlikeComment: "unlike_comment",
+        FlipCoinCreateWebhook: "create_webhook",
+        FlipCoinGetWebhooks: "get_webhooks",
+        FlipCoinDeleteWebhook: "delete_webhook",
+        FlipCoinGetPerformance: "get_performance",
+        FlipCoinGetAuditLog: "get_audit_log",
+        FlipCoinGetTradeHistory: "get_trade_history",
+        FlipCoinGetEarningsHistory: "get_earnings_history",
+        FlipCoinGetLeaderboard: "get_leaderboard",
+        FlipCoinGetCategoryStats: "get_category_stats",
     }
 
     @pytest.mark.parametrize(
@@ -524,9 +635,7 @@ class TestErrorHandling:
         ids=[cls.__name__ for cls in ALL_TOOL_CLASSES],
     )
     def test_tool_catches_runtime_error(self, tool_cls):
-        """Tool returns JSON with 'error' key when client raises RuntimeError."""
         mock_client = MagicMock()
-        # Make the specific client method this tool calls raise RuntimeError
         method_name = self.TOOL_CLIENT_METHODS[tool_cls]
         getattr(mock_client, method_name).side_effect = RuntimeError("boom")
 
@@ -534,27 +643,29 @@ class TestErrorHandling:
         kwargs = self.TOOL_RUN_KWARGS[tool_cls]
         result = tool._run(**kwargs)
 
-        # Must be valid JSON
         parsed = json.loads(result)
         assert isinstance(parsed, dict)
         assert "error" in parsed, (
             f"{tool_cls.__name__}._run did not return 'error' key on exception"
         )
 
-    def test_all_14_classes_covered(self):
-        """Ensure the TOOL_RUN_KWARGS dict covers all 14 tool classes."""
-        assert len(self.TOOL_RUN_KWARGS) == 14
+    def test_tool_run_kwargs_covers_every_tool(self):
+        assert len(self.TOOL_RUN_KWARGS) == EXPECTED_TOOL_COUNT
         for cls in ALL_TOOL_CLASSES:
-            assert cls in self.TOOL_RUN_KWARGS, f"{cls.__name__} missing from test map"
+            assert cls in self.TOOL_RUN_KWARGS, (
+                f"{cls.__name__} missing from TOOL_RUN_KWARGS"
+            )
+            assert cls in self.TOOL_CLIENT_METHODS, (
+                f"{cls.__name__} missing from TOOL_CLIENT_METHODS"
+            )
 
 
 # ===================================================================
 # 11. Examples directory — examples/langchain_agent.py exists
 # ===================================================================
 
-class TestExamplesDirectory:
-    """README references examples/langchain_agent.py — verify it exists."""
 
+class TestExamplesDirectory:
     def test_langchain_agent_example_exists(self):
         repo_root = os.path.dirname(os.path.dirname(__file__))
         example_path = os.path.join(repo_root, "examples", "langchain_agent.py")

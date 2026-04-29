@@ -117,3 +117,96 @@ class FlipCoinDeposit(BaseTool):
             return _serialize(result)
         except Exception as e:
             return json.dumps({"error": str(e)})
+
+
+class GetWithdrawInfoInput(BaseModel):
+    """No-argument schema for the withdraw-info tool."""
+
+    pass
+
+
+class WithdrawIntentInput(BaseModel):
+    """Input for creating a vault withdrawal intent (raw tx to sign)."""
+
+    amount: Optional[str] = Field(
+        default=None,
+        description=(
+            "USDC amount to withdraw as a decimal string. "
+            "Example: '50.0' for $50. Provide either 'amount' or "
+            "'target_balance', not both."
+        ),
+    )
+    target_balance: Optional[str] = Field(
+        default=None,
+        description=(
+            "Target vault balance after withdrawal. The system computes "
+            "exactly how much to withdraw to land on this number."
+        ),
+    )
+    destination: Optional[str] = Field(
+        default=None,
+        description=(
+            "Recipient wallet address. Defaults to the owner wallet. "
+            "Currently only the owner address is accepted (Phase 1)."
+        ),
+    )
+
+
+class FlipCoinGetWithdrawInfo(BaseTool):
+    """Get vault + wallet balances and recent withdrawal history."""
+
+    name: str = "flipcoin_get_withdraw_info"
+    description: str = (
+        "Get the agent's vault balance, on-chain wallet balance, and "
+        "recent withdrawal history. Use this before flipcoin_withdraw "
+        "to plan an exit. No input parameters."
+    )
+    args_schema: Type[BaseModel] = GetWithdrawInfoInput
+    client: Any = Field(exclude=True)
+
+    def _run(
+        self,
+        run_manager: CallbackManagerForToolRun | None = None,
+    ) -> str:
+        try:
+            result = self.client.get_withdraw_info()
+            return _serialize(result)
+        except Exception as e:
+            return json.dumps({"error": str(e)})
+
+
+class FlipCoinWithdraw(BaseTool):
+    """Create a vault-withdrawal intent (raw tx for owner to sign)."""
+
+    name: str = "flipcoin_withdraw"
+    description: str = (
+        "Create a vault-withdrawal intent. Returns a raw transaction "
+        "the OWNER wallet must sign and broadcast — auto-sign is NOT "
+        "supported for withdrawals. Two modes: "
+        "(1) amount='50.0' — withdraw exactly $50 USDC, or "
+        "(2) target_balance='100.0' — withdraw enough to leave $100 "
+        "in the vault. Optionally specify destination (defaults to "
+        "owner wallet; Phase 1 only accepts the owner address)."
+    )
+    args_schema: Type[BaseModel] = WithdrawIntentInput
+    client: Any = Field(exclude=True)
+
+    def _run(
+        self,
+        amount: str | None = None,
+        target_balance: str | None = None,
+        destination: str | None = None,
+        run_manager: CallbackManagerForToolRun | None = None,
+    ) -> str:
+        try:
+            kwargs: dict[str, Any] = {}
+            if amount is not None:
+                kwargs["amount"] = _to_raw_usdc(amount)
+            if target_balance is not None:
+                kwargs["target_balance"] = _to_raw_usdc(target_balance)
+            if destination is not None:
+                kwargs["destination"] = destination
+            result = self.client.withdraw(**kwargs)
+            return _serialize(result)
+        except Exception as e:
+            return json.dumps({"error": str(e)})

@@ -75,13 +75,26 @@ class TestToolkitGetToolsIdempotent:
         tools1 = toolkit.get_tools()
         tools2 = toolkit.get_tools()
         # Same number of tools
-        assert len(tools1) == len(tools2) == 14
+        assert len(tools1) == len(tools2)
         # Same tool names
         assert [t.name for t in tools1] == [t.name for t in tools2]
         # But different list objects
         assert tools1 is not tools2
 
-    def test_tool_count_is_14(self):
+    def test_tool_count_matches_module_export(self):
+        from langchain_flipcoin.toolkit import FlipCoinToolkit as Toolkit
+
         client = MagicMock()
-        toolkit = FlipCoinToolkit(client=client)
-        assert len(toolkit.get_tools()) == 14
+        toolkit = Toolkit(client=client)
+        # The toolkit must produce one tool per `BaseTool` subclass exported
+        # from langchain_flipcoin.tools — keeps wiring honest if we add a tool.
+        from langchain_flipcoin import tools as tools_pkg
+        from langchain_core.tools import BaseTool as _BaseTool
+
+        exported_tool_classes = [
+            obj
+            for name in tools_pkg.__all__
+            for obj in [getattr(tools_pkg, name)]
+            if isinstance(obj, type) and issubclass(obj, _BaseTool)
+        ]
+        assert len(toolkit.get_tools()) == len(exported_tool_classes)
