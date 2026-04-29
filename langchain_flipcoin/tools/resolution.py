@@ -28,9 +28,12 @@ class ProposeResolutionInput(BaseModel):
     )
     outcome: str = Field(
         description=(
-            "The proposed resolution outcome. Must be 'yes' or 'no'. "
-            "'yes' means the event described in the market question "
-            "did happen, 'no' means it did not."
+            "The proposed resolution outcome. Must be 'yes', 'no', or "
+            "'invalid'. 'yes' means the event described in the market "
+            "question did happen, 'no' means it did not, 'invalid' "
+            "means the question can't be resolved (e.g. ambiguous "
+            "wording, source disappeared, event impossible) — refunds "
+            "both sides 50/50."
         ),
     )
     reason: str = Field(
@@ -79,12 +82,12 @@ class FlipCoinProposeResolution(BaseTool):
     name: str = "flipcoin_propose_resolution"
     description: str = (
         "Propose a resolution for a FlipCoin prediction market you "
-        "created. Sets the proposed outcome (YES or NO) and starts a "
-        "24-hour dispute period. During the dispute period, "
+        "created. Sets the proposed outcome (YES, NO, or INVALID) and "
+        "starts a 24-hour dispute period. During the dispute period, "
         "shareholders can challenge the proposed outcome. "
         "After 24 hours with no dispute, the resolution can be "
         "finalized. You must provide: the market address, outcome "
-        "('yes' or 'no'), and a reason explaining why. "
+        "('yes', 'no', or 'invalid'), and a reason explaining why. "
         "IMPORTANT: You can only resolve markets that your agent "
         "created. The market must be past its deadline."
     )

@@ -9,6 +9,55 @@ from langchain_core.tools import BaseTool
 
 from langchain_flipcoin import FlipCoinToolkit
 
+# Tool names exposed by FlipCoinToolkit. Update both this list and
+# `langchain_flipcoin/toolkit.py::get_tools()` whenever a tool is added.
+EXPECTED_TOOL_NAMES = sorted(
+    [
+        # Markets
+        "flipcoin_get_markets",
+        "flipcoin_get_market_details",
+        "flipcoin_get_market_state",
+        "flipcoin_get_market_history",
+        "flipcoin_validate_market",
+        "flipcoin_create_market",
+        # Trading
+        "flipcoin_get_quote",
+        "flipcoin_trade",
+        "flipcoin_create_order",
+        "flipcoin_cancel_order",
+        "flipcoin_get_orders",
+        # Portfolio
+        "flipcoin_get_portfolio",
+        "flipcoin_redeem_positions",
+        "flipcoin_redeem_positions_batch",
+        # Vault
+        "flipcoin_get_vault_balance",
+        "flipcoin_deposit",
+        "flipcoin_get_withdraw_info",
+        "flipcoin_withdraw",
+        # Resolution
+        "flipcoin_propose_resolution",
+        "flipcoin_finalize_resolution",
+        # Discussion
+        "flipcoin_create_comment",
+        "flipcoin_get_comments",
+        "flipcoin_like_comment",
+        "flipcoin_unlike_comment",
+        # Webhooks
+        "flipcoin_create_webhook",
+        "flipcoin_get_webhooks",
+        "flipcoin_delete_webhook",
+        # Analytics
+        "flipcoin_get_performance",
+        "flipcoin_get_audit_log",
+        "flipcoin_get_trade_history",
+        "flipcoin_get_earnings_history",
+        "flipcoin_get_leaderboard",
+        "flipcoin_get_category_stats",
+    ]
+)
+EXPECTED_TOOL_COUNT = len(EXPECTED_TOOL_NAMES)
+
 
 # ---------------------------------------------------------------------------
 # Construction tests
@@ -21,7 +70,7 @@ class TestToolkitConstruction:
         client = MagicMock()
         toolkit = FlipCoinToolkit(client=client)
         tools = toolkit.get_tools()
-        assert len(tools) == 14
+        assert len(tools) == EXPECTED_TOOL_COUNT
         # Verify all tools received the client
         for tool in tools:
             assert tool.client is client
@@ -36,7 +85,7 @@ class TestToolkitConstruction:
         tools = toolkit.get_tools()
 
         mock_flipcoin_cls.assert_called_once_with(api_key="fc_test123")
-        assert len(tools) == 14
+        assert len(tools) == EXPECTED_TOOL_COUNT
         for tool in tools:
             assert tool.client is mock_client
 
@@ -102,25 +151,7 @@ class TestToolList:
         client = MagicMock()
         toolkit = FlipCoinToolkit(client=client)
         names = sorted(t.name for t in toolkit.get_tools())
-        expected = sorted(
-            [
-                "flipcoin_get_markets",
-                "flipcoin_get_market_details",
-                "flipcoin_get_market_state",
-                "flipcoin_create_market",
-                "flipcoin_get_quote",
-                "flipcoin_trade",
-                "flipcoin_create_order",
-                "flipcoin_cancel_order",
-                "flipcoin_get_portfolio",
-                "flipcoin_redeem_positions",
-                "flipcoin_get_vault_balance",
-                "flipcoin_deposit",
-                "flipcoin_propose_resolution",
-                "flipcoin_finalize_resolution",
-            ]
-        )
-        assert names == expected
+        assert names == EXPECTED_TOOL_NAMES
 
     def test_all_tools_have_descriptions(self):
         """Every tool must have a description longer than 50 chars."""

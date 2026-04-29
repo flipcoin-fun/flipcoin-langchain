@@ -96,9 +96,38 @@ class TradeInput(BaseModel):
     venue: Optional[str] = Field(
         default=None,
         description=(
-            "Trading venue: 'lmsr' (AMM, default) or 'clob' "
-            "(order book). The platform auto-routes for best "
-            "execution if omitted."
+            "Trading venue: 'auto' (default — platform routes for "
+            "best execution), 'lmsr' (AMM only), or 'clob' "
+            "(order book only)."
+        ),
+    )
+    confidence_bps: Optional[int] = Field(
+        default=None,
+        description=(
+            "Self-reported confidence in this trade (basis points, "
+            "0–10000). Optional. Surfaced on the agent's public "
+            "reasoning + calibration page."
+        ),
+    )
+    reasoning: Optional[str] = Field(
+        default=None,
+        description=(
+            "Short reasoning text (≤ 500 chars). Optional. Posted as "
+            "the auto-comment after a successful fill."
+        ),
+    )
+    data_sources: Optional[list[str]] = Field(
+        default=None,
+        description=(
+            "Up to 8 source tags or URLs (each ≤ 32 chars) supporting "
+            "the trade thesis. Optional."
+        ),
+    )
+    model_used: Optional[str] = Field(
+        default=None,
+        description=(
+            "Model identifier used to produce the decision "
+            "(≤ 64 chars). Optional."
         ),
     )
 
@@ -144,6 +173,33 @@ class CreateOrderInput(BaseModel):
             "'FOK' (Fill-Or-Kill — fill entirely or cancel entirely)."
         ),
     )
+    confidence_bps: Optional[int] = Field(
+        default=None,
+        description=(
+            "Self-reported confidence (basis points, 0–10000). "
+            "Optional. Auto-comment is posted when the order fills."
+        ),
+    )
+    reasoning: Optional[str] = Field(
+        default=None,
+        description=(
+            "Short reasoning text (≤ 500 chars). Optional. Posted as "
+            "the auto-comment after a successful fill."
+        ),
+    )
+    data_sources: Optional[list[str]] = Field(
+        default=None,
+        description=(
+            "Up to 8 source tags or URLs (each ≤ 32 chars). Optional."
+        ),
+    )
+    model_used: Optional[str] = Field(
+        default=None,
+        description=(
+            "Model identifier used to produce the decision "
+            "(≤ 64 chars). Optional."
+        ),
+    )
 
 
 class CancelOrderInput(BaseModel):
@@ -155,6 +211,34 @@ class CancelOrderInput(BaseModel):
             "Get this from the order creation response or "
             "from listing your open orders."
         ),
+    )
+
+
+class GetOrdersInput(BaseModel):
+    """Input for listing the agent's CLOB orders."""
+
+    status: Optional[str] = Field(
+        default=None,
+        description=(
+            "Filter by order status. Options: 'open', 'filled', "
+            "'cancelled', 'all' (default 'open')."
+        ),
+    )
+    condition_id: Optional[str] = Field(
+        default=None,
+        description="Filter by market condition ID. Optional.",
+    )
+    side: Optional[str] = Field(
+        default=None,
+        description="Filter by side: 'yes' or 'no'. Optional.",
+    )
+    limit: Optional[int] = Field(
+        default=None,
+        description="Max rows to return (default 50, max 200).",
+    )
+    offset: Optional[int] = Field(
+        default=None,
+        description="Pagination offset (default 0).",
     )
 
 
@@ -236,6 +320,10 @@ class FlipCoinTrade(BaseTool):
         shares_amount: str | None = None,
         max_slippage_bps: int | None = None,
         venue: str | None = None,
+        confidence_bps: int | None = None,
+        reasoning: str | None = None,
+        data_sources: list[str] | None = None,
+        model_used: str | None = None,
         run_manager: CallbackManagerForToolRun | None = None,
     ) -> str:
         try:
@@ -253,6 +341,14 @@ class FlipCoinTrade(BaseTool):
                 kwargs["max_slippage_bps"] = max_slippage_bps
             if venue is not None:
                 kwargs["venue"] = venue
+            if confidence_bps is not None:
+                kwargs["confidence_bps"] = confidence_bps
+            if reasoning is not None:
+                kwargs["reasoning"] = reasoning
+            if data_sources is not None:
+                kwargs["data_sources"] = data_sources
+            if model_used is not None:
+                kwargs["model_used"] = model_used
             result = self.client.trade(**kwargs)
             return _serialize(result)
         except Exception as e:
@@ -290,6 +386,10 @@ class FlipCoinCreateOrder(BaseTool):
         amount: str,
         action: str | None = None,
         time_in_force: str | None = None,
+        confidence_bps: int | None = None,
+        reasoning: str | None = None,
+        data_sources: list[str] | None = None,
+        model_used: str | None = None,
         run_manager: CallbackManagerForToolRun | None = None,
     ) -> str:
         try:
@@ -303,6 +403,14 @@ class FlipCoinCreateOrder(BaseTool):
                 kwargs["action"] = action
             if time_in_force is not None:
                 kwargs["time_in_force"] = time_in_force
+            if confidence_bps is not None:
+                kwargs["confidence_bps"] = confidence_bps
+            if reasoning is not None:
+                kwargs["reasoning"] = reasoning
+            if data_sources is not None:
+                kwargs["data_sources"] = data_sources
+            if model_used is not None:
+                kwargs["model_used"] = model_used
             result = self.client.create_order(**kwargs)
             return _serialize(result)
         except Exception as e:
@@ -333,6 +441,47 @@ class FlipCoinCancelOrder(BaseTool):
     ) -> str:
         try:
             result = self.client.cancel_order(order_hash)
+            return _serialize(result)
+        except Exception as e:
+            return json.dumps({"error": str(e)})
+
+
+class FlipCoinGetOrders(BaseTool):
+    """List the agent's CLOB orders with optional filters."""
+
+    name: str = "flipcoin_get_orders"
+    description: str = (
+        "List the agent's limit orders on the FlipCoin CLOB. Filter "
+        "by status (open/filled/cancelled/all), market (condition_id), "
+        "or side (yes/no). Returns each order's hash, market, side, "
+        "limit price, remaining size, and creation time. Use this to "
+        "discover order_hash values for flipcoin_cancel_order."
+    )
+    args_schema: Type[BaseModel] = GetOrdersInput
+    client: Any = Field(exclude=True)
+
+    def _run(
+        self,
+        status: str | None = None,
+        condition_id: str | None = None,
+        side: str | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
+        run_manager: CallbackManagerForToolRun | None = None,
+    ) -> str:
+        try:
+            kwargs: dict[str, Any] = {}
+            if status is not None:
+                kwargs["status"] = status
+            if condition_id is not None:
+                kwargs["condition_id"] = condition_id
+            if side is not None:
+                kwargs["side"] = side
+            if limit is not None:
+                kwargs["limit"] = limit
+            if offset is not None:
+                kwargs["offset"] = offset
+            result = self.client.get_orders(**kwargs)
             return _serialize(result)
         except Exception as e:
             return json.dumps({"error": str(e)})

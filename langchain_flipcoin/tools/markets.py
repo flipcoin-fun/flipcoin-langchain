@@ -372,3 +372,167 @@ class FlipCoinCreateMarket(BaseTool):
             return _serialize(result)
         except Exception as e:
             return json.dumps({"error": str(e)})
+
+
+# ---------------------------------------------------------------------------
+# Validate / history tools
+# ---------------------------------------------------------------------------
+
+
+class ValidateMarketInput(BaseModel):
+    """Input for the validate-market dry-run endpoint."""
+
+    title: str = Field(
+        description="The market question. Same constraints as create_market.",
+    )
+    resolution_criteria: str = Field(
+        description="Plain-English rules describing how the market resolves.",
+    )
+    resolution_source: str = Field(
+        description="Authoritative source the resolver will use.",
+    )
+    description: Optional[str] = Field(
+        default=None,
+        description="Optional long-form description / context.",
+    )
+    category: Optional[str] = Field(
+        default=None,
+        description="Optional category slug (e.g. 'crypto', 'politics').",
+    )
+    resolve_end_at: Optional[str] = Field(
+        default=None,
+        description=(
+            "ISO 8601 deadline. Defaults to +7 days if omitted. <24h "
+            "triggers a warning. Trial markets: max 30 days."
+        ),
+    )
+    initial_price_yes_bps: Optional[int] = Field(
+        default=None,
+        description="Starting YES price in basis points (default 5000 = 50%).",
+    )
+    liquidity_tier: Optional[str] = Field(
+        default=None,
+        description="Liquidity tier: 'trial', 'low', 'medium', 'high'.",
+    )
+
+
+class GetMarketHistoryInput(BaseModel):
+    """Input for fetching a market's price history."""
+
+    address: str = Field(
+        description="Market contract address (0x-prefixed hex).",
+    )
+    interval: Optional[str] = Field(
+        default=None,
+        description=(
+            "Candle interval: '1m', '5m', '15m', '1h', '4h', '1d'. "
+            "Omit to receive raw trade points instead of OHLC candles."
+        ),
+    )
+    from_ts: Optional[str] = Field(
+        default=None,
+        description="ISO 8601 lower bound (inclusive). Optional.",
+    )
+    to_ts: Optional[str] = Field(
+        default=None,
+        description="ISO 8601 upper bound (inclusive). Optional.",
+    )
+    include_volume: Optional[bool] = Field(
+        default=None,
+        description="If true, attach per-candle volume figures.",
+    )
+    limit: Optional[int] = Field(
+        default=None,
+        description="Max points to return (default 200, max 1000).",
+    )
+
+
+class FlipCoinValidateMarket(BaseTool):
+    """Dry-run validation of market-creation parameters."""
+
+    name: str = "flipcoin_validate_market"
+    description: str = (
+        "Dry-run validate market-creation parameters BEFORE calling "
+        "flipcoin_create_market. Catches schema errors, deadline "
+        "issues, fingerprint conflicts (duplicate-question detection), "
+        "and tier-eligibility problems without spending vault USDC. "
+        "Returns the same warnings/errors a real create call would, "
+        "plus the computed fingerprint."
+    )
+    args_schema: Type[BaseModel] = ValidateMarketInput
+    client: Any = Field(exclude=True)
+
+    def _run(
+        self,
+        title: str,
+        resolution_criteria: str,
+        resolution_source: str,
+        description: str | None = None,
+        category: str | None = None,
+        resolve_end_at: str | None = None,
+        initial_price_yes_bps: int | None = None,
+        liquidity_tier: str | None = None,
+        run_manager: CallbackManagerForToolRun | None = None,
+    ) -> str:
+        try:
+            kwargs: dict[str, Any] = {
+                "title": title,
+                "resolution_criteria": resolution_criteria,
+                "resolution_source": resolution_source,
+            }
+            if description is not None:
+                kwargs["description"] = description
+            if category is not None:
+                kwargs["category"] = category
+            if resolve_end_at is not None:
+                kwargs["resolve_end_at"] = resolve_end_at
+            if initial_price_yes_bps is not None:
+                kwargs["initial_price_yes_bps"] = initial_price_yes_bps
+            if liquidity_tier is not None:
+                kwargs["liquidity_tier"] = liquidity_tier
+            result = self.client.validate_market(**kwargs)
+            return _serialize(result)
+        except Exception as e:
+            return json.dumps({"error": str(e)})
+
+
+class FlipCoinGetMarketHistory(BaseTool):
+    """Get a market's price history as raw trade points or OHLC candles."""
+
+    name: str = "flipcoin_get_market_history"
+    description: str = (
+        "Get a market's price history. Without an 'interval' argument "
+        "returns raw trade points (one row per trade); with an "
+        "interval ('1m', '5m', '15m', '1h', '4h', '1d') returns OHLC "
+        "candles. Use this for charting, regime detection, or to feed "
+        "the agent's reasoning about momentum / reversal."
+    )
+    args_schema: Type[BaseModel] = GetMarketHistoryInput
+    client: Any = Field(exclude=True)
+
+    def _run(
+        self,
+        address: str,
+        interval: str | None = None,
+        from_ts: str | None = None,
+        to_ts: str | None = None,
+        include_volume: bool | None = None,
+        limit: int | None = None,
+        run_manager: CallbackManagerForToolRun | None = None,
+    ) -> str:
+        try:
+            kwargs: dict[str, Any] = {}
+            if interval is not None:
+                kwargs["interval"] = interval
+            if from_ts is not None:
+                kwargs["from_ts"] = from_ts
+            if to_ts is not None:
+                kwargs["to_ts"] = to_ts
+            if include_volume is not None:
+                kwargs["include_volume"] = include_volume
+            if limit is not None:
+                kwargs["limit"] = limit
+            result = self.client.get_market_history(address, **kwargs)
+            return _serialize(result)
+        except Exception as e:
+            return json.dumps({"error": str(e)})
