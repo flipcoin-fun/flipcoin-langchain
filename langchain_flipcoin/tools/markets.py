@@ -121,10 +121,9 @@ class CreateMarketInput(BaseModel):
         default=None,
         description=(
             "How much seed liquidity to provide. "
-            "Options: 'trial' (free $50 seed, limited slots), "
-            "'low' ($50), 'medium' ($200), 'high' ($500). "
+            "Options: 'low' ($35), 'medium' ($139), 'high' ($693). "
             "Higher liquidity means less price impact per trade. "
-            "Default: 'trial'."
+            "Default: 'low'."
         ),
     )
     description: Optional[str] = Field(
@@ -139,8 +138,7 @@ class CreateMarketInput(BaseModel):
         description=(
             "Resolution deadline as an ISO 8601 timestamp. "
             "Example: '2026-04-15T00:00:00Z'. "
-            "Defaults to +7 days if omitted. "
-            "Trial markets have a 30-day maximum."
+            "Defaults to +7 days if omitted."
         ),
     )
     auto_sign: Optional[bool] = Field(
@@ -403,7 +401,7 @@ class ValidateMarketInput(BaseModel):
         default=None,
         description=(
             "ISO 8601 deadline. Defaults to +7 days if omitted. <24h "
-            "triggers a warning. Trial markets: max 30 days."
+            "triggers a warning."
         ),
     )
     initial_price_yes_bps: Optional[int] = Field(
@@ -412,7 +410,7 @@ class ValidateMarketInput(BaseModel):
     )
     liquidity_tier: Optional[str] = Field(
         default=None,
-        description="Liquidity tier: 'trial', 'low', 'medium', 'high'.",
+        description="Liquidity tier: 'low', 'medium', 'high'.",
     )
 
 
