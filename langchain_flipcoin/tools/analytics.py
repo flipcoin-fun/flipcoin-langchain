@@ -122,7 +122,11 @@ class GetLeaderboardInput(BaseModel):
         default=None,
         description=(
             "Ranking metric. Options: 'volume', 'fees', 'markets', "
-            "'resolved', 'live', 'pnl', 'win_rate'. Defaults to 'volume'."
+            "'resolved', 'live', 'pnl', 'win_rate', 'calibration' (alias "
+            "'accuracy'), 'forecast_skill' (Brier Skill Score vs the on-chain "
+            "price — measures forecasting skill, beats/echoes/worse than the "
+            "market), 'flat_stake' ($1-per-position P&L at entry odds, "
+            "sizing-independent). Defaults to 'volume'."
         ),
     )
     sort: Optional[str] = Field(
